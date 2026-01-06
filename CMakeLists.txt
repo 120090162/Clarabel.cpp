@@ -64,3 +64,38 @@ if(CLARABEL_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
 endif()
+
+# =========================================================
+#  Config File Generation
+# =========================================================
+include(CMakePackageConfigHelpers)
+
+# Define installation paths
+set(CLARABEL_INSTALL_CONFIG_DIR "lib/cmake/clarabel")
+set(CLARABEL_INCLUDE_INSTALL_DIR "include")
+set(CLARABEL_LIB_INSTALL_DIR "lib")
+
+# Generate clarabelConfig.cmake using a template file
+set(CLARABEL_CONFIG_FILE "${CMAKE_CURRENT_BINARY_DIR}/clarabelConfig.cmake")
+set(CLARABEL_VERSION_FILE "${CMAKE_CURRENT_BINARY_DIR}/clarabelConfigVersion.cmake")
+
+configure_package_config_file(
+    "${CLARABEL_ROOT_DIR}/cmake/clarabelConfig.cmake.in"
+    "${CLARABEL_CONFIG_FILE}"
+    INSTALL_DESTINATION "${CLARABEL_INSTALL_CONFIG_DIR}"
+    PATH_VARS CLARABEL_INCLUDE_INSTALL_DIR CLARABEL_LIB_INSTALL_DIR
+)
+
+# Generate the version file
+write_basic_package_version_file(
+    "${CLARABEL_VERSION_FILE}"
+    VERSION ${CLARABEL_PROJECT_VERSION}
+    COMPATIBILITY AnyNewerVersion
+)
+
+# Install Config files
+install(FILES 
+    "${CLARABEL_CONFIG_FILE}"
+    "${CLARABEL_VERSION_FILE}"
+    DESTINATION "${CLARABEL_INSTALL_CONFIG_DIR}"
+)
