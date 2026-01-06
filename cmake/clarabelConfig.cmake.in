@@ -1,0 +1,31 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(Eigen3)
+
+if(NOT TARGET clarabel::clarabel)
+    add_library(clarabel::clarabel INTERFACE IMPORTED)
+
+    set_and_check(CLARABEL_INCLUDE_DIR "@PACKAGE_CLARABEL_INCLUDE_INSTALL_DIR@")
+    set_and_check(CLARABEL_LIB_DIR "@PACKAGE_CLARABEL_LIB_INSTALL_DIR@")
+
+    set_target_properties(clarabel::clarabel PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${CLARABEL_INCLUDE_DIR}"
+    )
+
+    find_library(CLARABEL_LIB_PATH 
+        NAMES clarabel_c libclarabel_c 
+        PATHS "${CLARABEL_LIB_DIR}" 
+        NO_DEFAULT_PATH
+    )
+
+    if(CLARABEL_LIB_PATH)
+        set_target_properties(clarabel::clarabel PROPERTIES
+            INTERFACE_LINK_LIBRARIES "${CLARABEL_LIB_PATH}"
+        )
+    else()
+        message(FATAL_ERROR "Could not find clarabel library file in ${CLARABEL_LIB_DIR}")
+    endif()
+endif()
+
+set(clarabel_FOUND TRUE)
